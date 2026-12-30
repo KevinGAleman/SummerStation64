@@ -42,6 +42,6 @@ Two things a plain checkout gets wrong:
 - [x] Cover Flow layout, scrolling, loading ahead, reflections
 - [x] Checked in ares with and without the Expansion Pak
 - [x] On the SD card (2026-12-29), with `cover_layout = 3`, `assistant = 0`, `menu_font = 1` in its `options.ini`
-- [ ] Frame rate, art pack loading and the TV's stretch on a real N64
+- [x] Runs great on a real N64 (Kevin, 2026-12-29; an overall verdict, no frame rate measured)
 
 Known: `tests/run.sh` reports one failure, the popular hacks list, which v0.7b has too.
