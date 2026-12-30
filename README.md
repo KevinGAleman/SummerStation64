@@ -1,3 +1,26 @@
+# Cover Flow for the N64
+
+A game picker for the **SummerCart64** that works like the old iPod's Cover Flow: nine covers, reflections, a black background and the game's name. Nothing else on screen.
+
+| Button | Does |
+|---|---|
+| Left / Right | Move one game; hold to scroll fast |
+| A | Play |
+| Hold A | Game info |
+| Z | Game options |
+| L / R | Change tab |
+| START | Settings |
+
+Covers are drawn for a widescreen TV that stretches the picture. On a 4:3 TV, change **Settings > Look > Style > TV Shape** to 4:3. **Cover Layout**, on the same screen, brings back the original layouts.
+
+**No download yet.** You have to build it yourself: see [docs/cover-flow.md](https://github.com/KevinGAleman/SummerStation64/blob/cover-flow/docs/cover-flow.md). The download links below are for the original menu, which doesn't include Cover Flow. Back up your SD card before trying it.
+
+This is a fork of [SummerStation64](https://github.com/Kerillian0/SummerStation64) by Kerillian0, which did all the hard parts. Please report Cover Flow problems to this fork, not to them. Same license: AGPL-3.0.
+
+*The original README follows.*
+
+---
+
 <h1 align="center">☀️ SummerStation64 ☀️</h1>
 
 <p align="center">

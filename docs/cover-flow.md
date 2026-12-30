@@ -1,6 +1,6 @@
 # Cover Flow
 
-A fork of SummerStation64 v0.7b whose game picker looks and moves like the old iPod's Cover Flow. Local only for now: nothing is pushed.
+A fork of SummerStation64 v0.7b whose game picker looks and moves like the old iPod's Cover Flow.
 
 ## What it does
 
