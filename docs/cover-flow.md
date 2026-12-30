@@ -31,11 +31,17 @@ docker build -t summerstation64-build -f .devcontainer/local/Dockerfile libdrago
 
 Then run `make sc64` in that image with this worktree and the main clone mounted at their own paths (the worktree's `.git` points into the clone). The menu is `output/sc64menu.n64`.
 
+Two things a plain checkout gets wrong:
+
+- The 580 game details (`filesystem/meta/`) are not in the repo, and Game info is blank without them. Unpack them from the v0.7b release's `sc64menu.n64` with libdragon's `dumpdfs -e`.
+- The release was built with LF text files; the checkout has CRLF. Strip the CRs from `assets/**/*.txt` before a build for the card.
+
 ## Status
 
 - [x] Unmodified v0.7b builds and boots in ares
 - [x] Cover Flow layout, scrolling, loading ahead, reflections
 - [x] Checked in ares with and without the Expansion Pak
+- [x] On the SD card (2026-12-29), with `cover_layout = 3`, `assistant = 0`, `menu_font = 1` in its `options.ini`
 - [ ] Frame rate, art pack loading and the TV's stretch on a real N64
 
 Known: `tests/run.sh` reports one failure, the popular hacks list, which v0.7b has too.
