@@ -60,6 +60,7 @@
 #include "../avatar_crop.h"
 #include "../accent_follow.h"
 #include "../cover_list.h"
+#include "../cover_flow.h"
 #include "../cover_grid.h"
 #include "../simple_mode.h"
 #include "../simple_pick.h"
@@ -710,7 +711,7 @@ static bool load_directory (menu_t *menu) {
                 r = -1;     // gone (renamed or deleted on a PC): not a reason to fail the whole list
             }
             path_free(path);
-            if (i > 0 && r != -2) {
+            if ((i > 0 || games_folders_count() == 0) && r != -2) {
                 r = scan_subfolders(menu, folders[i], folders, count); // an added folder: one level down too
             }
             debugf("browser: Games folder %s, %d games\n", folders[i], (int) menu->browser.entries - before);
@@ -730,7 +731,7 @@ static bool load_directory (menu_t *menu) {
             read[read_count++] = folders[i];
         }
         for (int t = 0; t < tab_count; t++) {
-            if (folder_read_already(tab_folders[t], read, read_count, 1)) {
+            if (folder_read_already(tab_folders[t], read, read_count, games_folders_count() == 0 ? 0 : 1)) {
                 continue;
             }
             path_t *path = path_init(menu->storage_prefix, (char *) tab_folders[t]);
@@ -1892,10 +1893,17 @@ static void process (menu_t *menu) {
     }
 
     controls_remap_tabs(menu, !folders_tab); // Games: left/right scroll the covers. Folders: up/down move down the list. L/R tabs, Z options
+    if (!folders_tab && cover_flow_on()) {
+        cover_flow_pace(menu);
+        controls_consume_flip_request();
+    }
     int grid_rows = (!folders_tab && (cover_grid_on() || cover_shelf_on())) ? controls_grid_rows(menu) : 0; // a grid: up and down are a row, C-left and C-right a page; the shelf: a shelf
     if (!folders_tab && controls_consume_flip_request() && carousel_art_flip()) sound_play_effect(SFX_CURSOR); // up/down: turn the box over
     int filter_step = controls_consume_filter_step();
-    if (!folders_tab && filter_step && games_filter_step(menu, filter_step)) sound_play_effect(SFX_CURSOR); // C-up/C-down: All, USA, Japan, Europe, 64DD, Hacks, Party
+    if (!folders_tab && filter_step && games_filter_step(menu, filter_step)) {
+        cover_flow_note(games_filter_label() ? games_filter_label() : "All Games");
+        sound_play_effect(SFX_CURSOR);
+    } // C-up/C-down: All, USA, Japan, Europe, 64DD, Hacks, Party
     if (!folders_tab) games_filter_party_check(menu); // a controller plugged in or out
     if (!folders_tab) games_filter_status_check(menu); // a game's status changed (here, or on Game info)
 
@@ -2061,6 +2069,10 @@ static float cover_size_k (void) {
 void carousel_middle (int *center_x, int *center_y, int *w, int *h) {
     if (cover_grid_on()) {
         cover_grid_selected_place(center_x, center_y, w, h);
+        return;
+    }
+    if (cover_flow_on()) {
+        cover_flow_selected_place(center_x, center_y, w, h);
         return;
     }
     if (cover_shelf_on()) {
@@ -2390,6 +2402,15 @@ void carousel_draw (menu_t *menu) {
         drawn_moving = false;
         drawn_center = (carousel_box_t) { 10000, 10000, -10000, -10000 };
         carousel_panel_draw(menu);
+        return;
+    }
+    if (cover_flow_on()) {
+        cover_deal_skip(menu);
+        cover_flow_draw(menu);
+        carousel_dark = 0;
+        drawn_count = 0;
+        drawn_moving = false;
+        drawn_center = (carousel_box_t) { 10000, 10000, -10000, -10000 };
         return;
     }
     if (cover_shelf_on()) {
@@ -2893,7 +2914,7 @@ static void carousel_hints_draw (menu_t *menu) {
 #endif
 
 static void draw (menu_t *menu, surface_t *d) {
-    games_ui_set_grid(cover_grid_on() && !folders_tab && (cards_showing() ? collections_count() > 0 : menu->browser.entries > 0) && !versions_screen_covers_games()); // a grid of covers (cover_grid.h)
+    games_ui_set_grid((cover_grid_on() || cover_flow_on()) && !folders_tab && (cards_showing() ? collections_count() > 0 : menu->browser.entries > 0) && !versions_screen_covers_games()); // a grid of covers (cover_grid.h)
     versions_screen_capture(d);     // as it opens, a blurred copy of the Games screen still in this buffer
     if (versions_screen_covers_games()) {
         rdpq_attach(d, NULL);
@@ -2910,20 +2931,25 @@ static void draw (menu_t *menu, surface_t *d) {
     // already darkened and only the parts with something on them are
     // darkened afterwards. Anything that pops up over the screen, or any
     // other case, falls back to darkening everything.
+    const bool flow = cover_flow_screen() && !cards_showing();
     int fade_dark = intro_fade_dark();
-    bool fade_parts = fade_dark > 0 && fade_dark < 255 && !folders_tab && !cards_showing() && menu->browser.entries > 0
+    bool fade_parts = !flow && fade_dark > 0 && fade_dark < 255 && !folders_tab && !cards_showing() && menu->browser.entries > 0
         && !safe_mode_active() && get_ticks_ms() >= note_until_ms
         && entry_context_menu.row_selected < 0 && archive_context_menu.row_selected < 0 && settings_context_menu.row_selected < 0;
     if (fade_parts) {
         theme_background_dim(fade_dark);
     }
 
-    if (!folders_tab && !cards_showing()) {
+    if (!folders_tab && !cards_showing() && !flow) {
         wallpaper_cover_row(menu, cover_list_current(menu)->selected);  // Wallpaper: Selected Cover (wallpaper.h)
         accent_follow_cover_row(menu, cover_list_current(menu)->selected);  // Accent From Cover (accent_follow.h)
     }
-    overlay_here();     // snow, leaves... behind the covers and the Folders list (overlay.h)
-    ui_components_background_draw();
+    if (flow) {
+        rdpq_clear(RGBA32(0, 0, 0, 0xFF));
+    } else {
+        overlay_here();     // snow, leaves... behind the covers and the Folders list (overlay.h)
+        ui_components_background_draw();
+    }
     if (fade_parts && !theme_background_dimmed()) {
         theme_background_dim(0); // the player's own picture was drawn instead: don't leave the request waiting
         fade_parts = false;
@@ -3104,7 +3130,7 @@ static void draw (menu_t *menu, surface_t *d) {
     }
     animations_draw_late(menu->mode);  // Showy: a pop-up just closed shrinks away
     if (!folders_tab) attract_draw_dim();  // attract mode: the tab bar, panel and hints dimmed
-    assistant_draw(menu);   // the assistant's fairy and bubble, when it is talking
+    if (!flow) assistant_draw(menu);   // the assistant's fairy and bubble, when it is talking
     simple_mode_draw();     // L + R + Z held: leaving Simple Mode
     if (versions_screen_active()) {
         versions_screen_draw(menu);     // the end of folding back: the flat cover lands on the real Games screen

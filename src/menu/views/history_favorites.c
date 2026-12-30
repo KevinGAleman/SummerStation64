@@ -3,6 +3,7 @@
 #include "../overlay.h"
 #include "../accent_follow.h"
 #include "../cover_list.h"
+#include "../cover_flow.h"
 #include "../cover_grid.h"
 #include <stdarg.h>
 #include "../assistant.h"
@@ -359,11 +360,16 @@ static void draw_list(menu_t *menu, surface_t *display) {
 static void draw(menu_t *menu, surface_t *display) {
     rdpq_attach(display, NULL);
 
-    if (COVER_ROWS) games_ui_set_grid(cover_grid_on() && cover_list_current(menu)->entries > 0);    // a grid of covers (cover_grid.h)
-    if (COVER_ROWS) wallpaper_cover_row(menu, cover_list_current(menu)->selected);  // Wallpaper: Selected Cover (wallpaper.h)
-    overlay_here();     // snow, leaves... behind the covers (overlay.h)
+    if (COVER_ROWS) games_ui_set_grid((cover_grid_on() || cover_flow_on()) && cover_list_current(menu)->entries > 0);    // a grid of covers (cover_grid.h)
+    const bool flow = COVER_ROWS && cover_flow_screen();
+    if (COVER_ROWS && !flow) wallpaper_cover_row(menu, cover_list_current(menu)->selected);  // Wallpaper: Selected Cover (wallpaper.h)
+    if (!flow) overlay_here();     // snow, leaves... behind the covers (overlay.h)
     if (COVER_ROWS) accent_follow_cover_row(menu, cover_list_current(menu)->selected);  // Accent From Cover (accent_follow.h)
-    ui_components_background_draw();
+    if (flow) {
+        rdpq_clear(RGBA32(0, 0, 0, 0xFF));
+    } else {
+        ui_components_background_draw();
+    }
 
     if(tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE) {
         games_ui_topbar_draw(menu, GAMES_TAB_FAVORITES);
@@ -418,7 +424,7 @@ static void draw(menu_t *menu, surface_t *display) {
         avatar_crop_draw();     // framing a profile picture on a cover
         animations_draw_late(menu->mode);  // Showy: a pop-up just closed shrinks away
         attract_draw_dim();     // attract mode: the tab bar, panel and hints dimmed
-        assistant_draw(menu);   // the assistant's fairy and bubble, when it is talking
+        if (!flow) assistant_draw(menu);   // the assistant's fairy and bubble, when it is talking
         simple_mode_draw();     // L + R + Z held: leaving Simple Mode
         debug_stats_overlay_draw(); // Performance Overlay, if it is on
         rdpq_detach_show();

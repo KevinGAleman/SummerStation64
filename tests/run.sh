@@ -24,6 +24,12 @@ gcc -Wall -Wextra -Werror -std=gnu11 \
 "$out/cover_grid_test" || status=1
 
 echo
+echo "== cover flow =="
+gcc -Wall -Wextra -Werror -std=gnu11 \
+    -o "$out/cover_flow_test" "$here/cover_flow_test.c" "$here/../src/menu/cover_flow_math.c" -lm
+"$out/cover_flow_test" || status=1
+
+echo
 echo "== retro compatibility lists =="
 gcc -std=gnu11 -Wall -Wextra -Werror -I"$here/../src/menu" \
     -o "$out/retro_compat_test" "$here/retro_compat_test.c" "$here/../src/menu/retro_compat_parse.c"

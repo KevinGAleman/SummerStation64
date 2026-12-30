@@ -42,6 +42,7 @@
 #include "../hidden_games.h"
 #include "../box_motion.h"
 #include "../carousel_art.h"
+#include "../cover_flow.h"
 #include "../cover_grid.h"
 #include "../simple_pick.h"
 #include "../memory_note.h"
@@ -582,7 +583,9 @@ static void open_boxes_row (menu_t *menu) {
 
 static const item_t style_items[] = {
     CHOICES("Cover Layout", OPTION_COVER_LAYOUT, COVER_LAYOUT_COUNT, cover_grid_layout_name, NULL,
-        "How the cover tabs show your games. Row: one large cover in the middle. Grid: nine covers at once, no button hints; C-left and C-right turn a page. Shelf: 12 games' spines on a shelf, up and down change shelf; reads best in 480i or HD. Clips and the 3D box show in the row only."),
+        "How the cover tabs show your games. Row: one large cover. Grid: nine at once. Shelf: 12 spines, best in 480i or HD. Cover Flow: angled covers and just the name; A plays, hold A for Game info. Clips and the 3D box show in the row only."),
+    CHOICES("TV Shape", OPTION_FLOW_TV, COVER_FLOW_TV_COUNT, cover_flow_tv_name, NULL,
+        "For Cover Flow. Widescreen draws the covers narrower, so a TV that stretches the picture to fill a wide screen shows them in their real shape. 4:3 is for a TV that doesn't stretch it."),
     CHOICES("Animations", OPTION_ANIMATIONS, ANIMATIONS_COUNT, animations_name, NULL,
         "Snappy keeps the menu quick and plain. Showy adds movement: covers, names and badges arrive in turn, the cover flies into Game info, highlights and tabs glide, pop-ups grow open and Settings rises in. Any button finishes an animation at once."),
     FEATURE("Rounded Corners", FEATURE_ROUNDED_CORNERS, "Round off the corners of the tabs, the clock, the title panel, the badges and the band behind the button hints. Off draws them square."),

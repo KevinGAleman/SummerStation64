@@ -206,6 +206,9 @@ SRCS = \
 	menu/intro_logo.c \
 	menu/cover_list.c \
 	menu/cover_row.c \
+	menu/cover_flow.c \
+	menu/cover_flow_math.c \
+	menu/cover_flow_shots.c \
 	menu/cover_grid.c \
 	menu/cover_grid_move.c \
 	menu/tabs.c \
@@ -492,12 +495,13 @@ $(FILESYSTEM_DIR)/menu/fonts/Firple-Bold-Title20.font64: $(ASSETS_DIR)/fonts/Fir
 # 26 its lines are taller than Firple's.
 $(BUILD_DIR)/$(PROJECT_NAME).dfs: $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold.font64 \
 	$(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Latin.font64 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Title.font64 \
-	$(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Title20.font64 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Small.font64
+	$(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Title20.font64 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Small.font64 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Letter.font64
 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold.font64: MKFONT_FLAGS+=--compress 1 --outline 1 --size 15 --charset $(ASSETS_DIR)/fonts/charset.txt --ellipsis 2026,1
 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Latin.font64: LEXEND_ARGS = --size 15 --charset $(ASSETS_DIR)/fonts/charset-latin.txt --ellipsis 2026,1
 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Title.font64: LEXEND_ARGS = --size 25 --charset $(ASSETS_DIR)/fonts/charset-title.txt --ellipsis 2026,1
 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Title20.font64: LEXEND_ARGS = --size 20 --charset $(ASSETS_DIR)/fonts/charset-title.txt --ellipsis 2026,1
 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Small.font64: LEXEND_ARGS = --size 12 --charset $(ASSETS_DIR)/fonts/charset-small.txt
+$(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-Letter.font64: LEXEND_ARGS = --size 44 --charset $(ASSETS_DIR)/fonts/charset-letter.txt
 $(FILESYSTEM_DIR)/menu/fonts/LexendSS64-Bold-%.font64: $(ASSETS_DIR)/fonts/LexendSS64-Bold.ttf $(wildcard $(ASSETS_DIR)/fonts/charset*.txt)
 	@echo "    [FONT] $@"
 	@mkdir -p $(BUILD_DIR)/font-lexend-$*

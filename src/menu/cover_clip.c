@@ -6,6 +6,7 @@
 #include "attract.h"
 #include "carousel_art.h"
 #include "cover_clip.h"
+#include "cover_flow.h"
 #include "cover_deal.h"
 #include "cover_grid.h"
 #include "cover_shelf.h"
@@ -41,7 +42,7 @@ static bool wanted (void) {
     if (attract_showcase()) {
         return is_memory_expanded();    /* the Showcase plays them whatever the covers do (showcase.h) */
     }
-    return options_get(OPTION_COVER_CLIPS) != 0 && !cover_grid_on() && !cover_shelf_on();   /* the grid and the shelf show covers only */
+    return options_get(OPTION_COVER_CLIPS) != 0 && !cover_grid_on() && !cover_shelf_on() && !cover_flow_on();   /* the grid and the shelf show covers only */
 }
 
 /* Any button but Z held down (B to turn the box, a direction held): not resting. */

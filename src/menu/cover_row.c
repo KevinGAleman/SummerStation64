@@ -11,6 +11,7 @@
 #include "carousel_art.h"
 #include "controls.h"
 #include "cover_list.h"
+#include "cover_flow.h"
 #include "cover_grid.h"
 #include "cover_grid_move.h"
 #include "cover_shelf.h"
@@ -110,6 +111,10 @@ int cover_row_process (menu_t *menu) {
         return -1;
     }
 
+    if (cover_flow_on()) {
+        cover_flow_pace(menu);
+        controls_consume_flip_request();
+    }
     int grid_rows = (cover_grid_on() || cover_shelf_on()) ? controls_grid_rows(menu) : 0;
     if (controls_consume_flip_request() && carousel_art_flip()) {
         sound_play_effect(SFX_CURSOR);

@@ -2,6 +2,7 @@
 #include <libdragon.h>
 
 #include "controls.h"
+#include "cover_flow.h"
 #include "cover_grid_move.h"
 #include "screenshot.h"
 #include "simple_mode.h"
@@ -26,8 +27,8 @@ static bool a_is_held (void) {
 }
 
 /* Tells a tap of A from a hold, and turns either into a normal "enter". */
-static void controls_tap_or_hold (menu_t *menu) {
-    bool quick = features_enabled(FEATURE_QUICK_LAUNCH);
+static void controls_tap_or_hold (menu_t *menu, bool covers) {
+    bool quick = features_enabled(FEATURE_QUICK_LAUNCH) || (covers && cover_flow_on());
     bool hybrid = features_enabled(FEATURE_HOLD_LAUNCH);
 
     launch_request = false;
@@ -198,7 +199,7 @@ void controls_remap_tabs (menu_t *menu, bool horizontal) {
     menu->actions.options = (wheel == LETTER_WHEEL_TAP) || (wheel == LETTER_WHEEL_IDLE && pressed.z);  // a tap of Z, where it opens the dial when held
     menu->actions.lz_context = false;
 
-    controls_tap_or_hold(menu);
+    controls_tap_or_hold(menu, horizontal);
     if (a_pending) {
         row_request = 0;    /* A is down: nothing else happens until it is a tap or a hold */
     }

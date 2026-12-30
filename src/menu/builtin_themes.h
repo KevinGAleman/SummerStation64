@@ -26,6 +26,7 @@ typedef enum {
     BUILTIN_THEME_FOREST,
     BUILTIN_THEME_CAMPFIRE,
     BUILTIN_THEME_SYNTHWAVE,    /**< the synthwave horizon with palms, stars overhead */
+    BUILTIN_THEME_BLACK,
     BUILTIN_THEME_COUNT
 } builtin_theme_t;
 

@@ -13,12 +13,12 @@
 static bool loaded = false;
 static bool medium = false;     /* the 20 px size is loaded (Expansion Pak) */
 
-static rdpq_font_t *fonts[3];
+static rdpq_font_t *fonts[4];
 static int font_count = 0;
 
 static void load (uint8_t id, const char *path) {
     rdpq_font_t *font = rdpq_font_load(path);
-    if (font_count < 3) {
+    if (font_count < 4) {
         fonts[font_count++] = font;
     }
 
@@ -48,6 +48,7 @@ void title_font_init (void) {
     medium = is_memory_expanded();
     if (medium) {
         load(FNT_TITLE_MEDIUM, font_choice_sized_path("Title20"));
+        load(FNT_LETTER, "rom:/menu/fonts/LexendSS64-Bold-Letter.font64");
     } else {
         rdpq_text_register_font(FNT_TITLE_MEDIUM, rdpq_text_get_font(FNT_DEFAULT));
     }
@@ -86,6 +87,10 @@ static bool fits (uint8_t font, const char *text, int max_width) {
        counts the space after the last character, and cuts the text short
        with "..." if that doesn't fit, so leave a character's width spare. */
     return (width + FIT_MARGIN) <= max_width;
+}
+
+uint8_t title_font_letter (void) {
+    return medium ? FNT_LETTER : loaded ? FNT_TITLE : FNT_DEFAULT;
 }
 
 uint8_t title_font_pick (const char *text, int max_width) {

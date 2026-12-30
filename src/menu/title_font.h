@@ -28,4 +28,6 @@ void title_font_restyle (void);
  */
 uint8_t title_font_pick (const char *text, int max_width);
 
+uint8_t title_font_letter (void);
+
 #endif /* TITLE_FONT_H__ */

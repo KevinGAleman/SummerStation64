@@ -119,6 +119,14 @@ static const look_t looks[BUILTIN_THEME_COUNT] = {
         .effect = THEME_EFFECT_HORIZON, .palms = true, .overlay = THEME_OVERLAY_STARS,
         .pattern = THEME_PATTERN_NONE, .pattern_color = RGB(0xFFFFFF), .pattern_size = 16, .pattern_opacity = 0,
     },
+    [BUILTIN_THEME_BLACK] = {
+        .name = "Black",
+        .text = RGB(0xFFFFFF), .text_dim = RGB(0x98989D), .accent = RGB(0x0A84FF), .panel = RGB(0x1C1C1E),
+        .highlight = RGB(0x3A3A3C), .tab_active = RGB(0x48484A), .tab_inactive = RGB(0x1C1C1E),
+        .direction = THEME_DIR_VERTICAL,
+        .top = RGB(0x000000), .bottom = RGB(0x000000),
+        .pattern = THEME_PATTERN_NONE, .pattern_color = RGB(0xFFFFFF), .pattern_size = 16, .pattern_opacity = 0,
+    },
 };
 
 const char *builtin_theme_name (int choice) {
@@ -130,7 +138,7 @@ const char *builtin_theme_name (int choice) {
 
 void builtin_theme_apply (theme_t *theme, int choice) {
     if (choice <= BUILTIN_THEME_FROM_CARD || choice >= BUILTIN_THEME_COUNT) {
-        choice = BUILTIN_THEME_MIDNIGHT;     /* the default look */
+        choice = BUILTIN_THEME_BLACK;
     }
     const look_t *look = &looks[choice];
 

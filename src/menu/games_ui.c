@@ -12,6 +12,7 @@
 #include "profiles.h"
 #include "fonts.h"
 #include "dump_check.h"
+#include "cover_flow.h"
 #include "games_ui.h"
 #include "party.h"
 #include "simple_mode.h"
@@ -375,6 +376,10 @@ static void bar_arrow (int x, const char *arrow) {
 
 void games_ui_topbar_draw (menu_t *menu, games_tab_t selected) {
     tab_shown = selected;
+    if (cover_flow_screen()) {
+        cover_flow_tab(tabs_label(selected));
+        return;
+    }
     if (simple_mode_on()) {
         simple_mode_name_draw();    /* one tab, and nothing to switch to: the menu's name instead (simple_mode.h) */
         return;

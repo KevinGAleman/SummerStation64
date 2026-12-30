@@ -79,7 +79,8 @@ static const option_info_t option_info[OPTION_COUNT] = {
     [OPTION_PLAYER_SHOWN] = { "player_shown", 0 },    /* picture and name */
     [OPTION_FOLDER_HINT] = { "folder_hint", 0 },      /* none pointed out yet */
     [OPTION_GAME_INFO_LAYOUT] = { "game_info_layout", 0 },    /* Box */
-    [OPTION_COVER_LAYOUT] = { "cover_layout", 0 },    /* a row */
+    [OPTION_FLOW_TV] = { "flow_tv", 1 },
+    [OPTION_COVER_LAYOUT] = { "cover_layout", 3 },
     [OPTION_FOLDERS_LAYOUT] = { "folders_layout", 0 },    /* with the preview */
     [OPTION_SIMPLE_MODE] = { "simple_mode", 0 },      /* off */
     [OPTION_RETRO_ON_GAMES] = { "retro_on_games", 1 },    /* hide: the Retro tab has them */
@@ -108,7 +109,7 @@ static const option_info_t option_info[OPTION_COUNT] = {
     [OPTION_NAME_ENTRY] = { "name_entry", 0 }, /* the keyboard */
     [OPTION_AVATAR_SHAPE] = { "avatar_shape", 0 }, /* round */
     [OPTION_ANIMATIONS] = { "animations", 0 }, /* snappy: the menu as it always was */
-    [OPTION_ASSISTANT] = { "assistant", 2 }, /* now and then */
+    [OPTION_ASSISTANT] = { "assistant", 0 },
     [OPTION_ASSISTANT_MOOD] = { "assistant_mood", 0 }, /* eager */
     [OPTION_ASSISTANT_SKIN] = { "assistant_skin", 0 }, /* Vee, the menu's own */
     [OPTION_ASSISTANT_COLOR] = { "assistant_color", 0 }, /* the fairy's own */
@@ -126,7 +127,7 @@ static const option_info_t option_info[OPTION_COUNT] = {
     [OPTION_SCREEN_DIM] = { "screen_dim", 0 }, /* off */
     [OPTION_ATTRACT_STYLE] = { "attract_style", 0 }, /* drifting covers */
     [OPTION_ASSISTANT_NOW] = { "assistant_now", 0 }, /* not known */
-    [OPTION_MENU_FONT] = { "menu_font", 0 }, /* Firple */
+    [OPTION_MENU_FONT] = { "menu_font", 1 },
     [OPTION_RA_TEST] = { "ra_test", 0 }, /* off: the RetroAchievements experiment */
 };
 

@@ -73,7 +73,7 @@ static const entry_t *plain_entry = NULL;   /* the game that came back plain, an
 static float plain_aspect = 0.0f;
 
 const char *cover_grid_layout_name (int value) {
-    return (value == COVER_LAYOUT_ROW) ? "Row" : (value == COVER_LAYOUT_GRID) ? "Grid" : (value == COVER_LAYOUT_SHELF) ? "Shelf" : "";
+    return (value == COVER_LAYOUT_ROW) ? "Row" : (value == COVER_LAYOUT_GRID) ? "Grid" : (value == COVER_LAYOUT_SHELF) ? "Shelf" : (value == COVER_LAYOUT_FLOW) ? "Cover Flow" : "";
 }
 
 /* Set when a tab opens, not asked of the tab bar each time: the tab being

@@ -19,6 +19,7 @@
 #include "menu_options.h"
 #include "game_index.h"
 #include "cover_list.h"
+#include "cover_flow.h"
 #include "cover_grid.h"
 #include "cover_shelf.h"
 #include "dd_pair.h"
@@ -456,7 +457,7 @@ static component_boxart_t *art_load (menu_t *menu, int index, file_image_type_t 
 
     /* Art baked into the menu comes first: it needs no search of the card
        and no unpacking. */
-    const bool small = cover_grid_on() && !attract_showcase();
+    const bool small = (cover_grid_on() || cover_flow_on()) && !attract_showcase();
     component_boxart_t *art = baked_art_load_row(code, *which, small);
     if (art) {
         baked_lately = true;
@@ -943,6 +944,11 @@ static int arrive_bright (slot_t *slot) {
     return (t >= 1.0f) ? art_bright : (int) (art_bright * animations_ease_out(t));
 }
 
+float carousel_art_arrive (menu_t *menu, int index) {
+    slot_t *slot = slot_find(menu, index);
+    return slot ? arrive_bright(slot) / 255.0f : 1.0f;
+}
+
 /* A clip on the box's front (carousel_art_draw_box_clip()): the picture it
    is drawn into each frame, the cover's size, only while a clip shows. */
 static surface_t clip_front = { 0 };
@@ -1218,10 +1224,11 @@ void carousel_art_update (menu_t *menu, bool side_covers) {
 
     /* The covers we want art for, most important first. */
     static const int order[ROW_SLOTS] = { 0, 1, -1, 2, -2 };
-    const bool grid = cover_grid_on() && !attract_showcase();     /* the Showcase has one game, as the row's middle one */
+    const bool flow = cover_flow_on() && !attract_showcase();
+    const bool grid = flow || (cover_grid_on() && !attract_showcase());     /* the Showcase has one game, as the row's middle one */
     int wanted[SLOT_COUNT];
     int in_view = SLOT_COUNT;       /* how many of them show; a grid's others are only loaded ahead */
-    int wanted_count = grid ? cover_grid_wanted(menu, wanted, SLOT_COUNT, &in_view) : 0;
+    int wanted_count = flow ? cover_flow_load_list(menu, wanted, SLOT_COUNT, &in_view) : grid ? cover_grid_wanted(menu, wanted, SLOT_COUNT, &in_view) : 0;
     for (int i = 0; !grid && i < (side_covers ? ROW_SLOTS : 1); i++) {
         int index = cover_list_neighbor(menu, order[i]);
         if (index >= 0) {
@@ -1245,7 +1252,7 @@ void carousel_art_update (menu_t *menu, bool side_covers) {
 
     /* Start at most one new decode, once the selection has settled. */
     int settle = baked_lately ? BAKED_SETTLE_TIME_MS : SETTLE_TIME_MS;
-    if (load_at_once || (grid && !cover_grid_rapid())) {
+    if (load_at_once || flow || (grid && !cover_grid_rapid())) {
         settle = 0;     /* single moves: at once, while the rows still slide */
     }
     int side_settle = grid ? settle : (baked_lately ? BAKED_SIDE_SETTLE_TIME_MS : SIDE_SETTLE_TIME_MS);     /* a grid's covers are all wanted at once */
@@ -1255,11 +1262,11 @@ void carousel_art_update (menu_t *menu, bool side_covers) {
     bool decoder_free = !any_loading();
     const uint64_t load_began = now;
     bool started_one = false;   /* a cover was started this frame: the top labels wait for the next one */
-    if (flip == FLIP_NONE && (now - changed_at) >= settle && !(shelf && cover_shelf_loading_waits()) && !(grid && cover_grid_loading_waits())) {
+    if (flip == FLIP_NONE && (now - changed_at) >= settle && !(shelf && cover_shelf_loading_waits()) && !(grid && !flow && cover_grid_loading_waits())) {
         for (int j = 0; j < wanted_count; j++) {
             int index = wanted[j];
             const bool ahead = (j >= in_view);
-            if (ahead && (started_one || (now - changed_at) < BAKED_SETTLE_TIME_MS)) {
+            if (ahead && (started_one || (!flow && (now - changed_at) < BAKED_SETTLE_TIME_MS))) {
                 break; /* rows out of view wait for the ones in view, and come one cover a frame */
             }
             if (index != selected && (now - changed_at) < side_settle) {
@@ -1354,7 +1361,7 @@ void carousel_art_update (menu_t *menu, bool side_covers) {
         cover_shelf_update(menu);   /* a spine, once the cover is in */
     }
 
-    if (art_quiet && !started_one && flip == FLIP_NONE && (now - changed_at) >= LOGO_REST_MS && !attract_running()) {
+    if (art_quiet && !started_one && flip == FLIP_NONE && (now - changed_at) >= LOGO_REST_MS && !attract_running() && !flow) {
         title_logo_poll(menu, selected);
     }
 

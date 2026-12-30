@@ -285,7 +285,34 @@ component_boxart_t *baked_art_load (const char *game_code, file_image_type_t whi
     return load_found(offset, size, name);
 }
 
+#ifdef COVER_FLOW_SHOTS
+static component_boxart_t *shots_load (const char *game_code) {
+    char path[32];
+    snprintf(path, sizeof(path), "rom:/art/%.4s_c.sprite", game_code);
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        return NULL;
+    }
+    fclose(f);
+    for (int i = 0; i < MAX_LOADED; i++) {
+        if (!loaded[i].art) {
+            component_boxart_t *art = calloc(1, sizeof(component_boxart_t));
+            surface_t *image = malloc(sizeof(surface_t));
+            loaded[i].art = art;
+            loaded[i].sprite = sprite_load(path);
+            *image = sprite_get_pixels(loaded[i].sprite);
+            art->image = image;
+            return art;
+        }
+    }
+    return NULL;
+}
+#endif
+
 component_boxart_t *baked_art_load_row (const char *game_code, file_image_type_t which, bool small) {
+#ifdef COVER_FLOW_SHOTS
+    return shots_load(game_code);
+#endif
     uint32_t offset, size;
     char name[8];
     if ((which == IMAGE_BOXART_FRONT || which == IMAGE_GAMEPAK_FRONT) && (small || !is_memory_expanded())

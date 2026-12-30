@@ -185,4 +185,6 @@ void carousel_art_reset (void);
  */
 void carousel_art_leave (menu_t *menu);
 
+float carousel_art_arrive (menu_t *menu, int index);
+
 #endif /* CAROUSEL_ART_H__ */

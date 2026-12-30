@@ -46,6 +46,9 @@ static bool showing = false;
 static uint64_t shown_since = 0;
 
 bool folder_hint_shown (menu_t *menu, const char *folder) {
+    if (games_folders_count() == 0) {
+        return true;
+    }
     const char *listed[GAMES_FOLDERS_MAX + 1];
     int count = games_folders_list(menu, listed);
     for (int i = 0; i < count; i++) {

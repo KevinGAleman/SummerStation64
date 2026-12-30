@@ -50,6 +50,9 @@
 #ifdef LOGO_SHOTS
 #include "logo_shots.h"
 #endif
+#ifdef COVER_FLOW_SHOTS
+#include "cover_flow_shots.h"
+#endif
 #include "video_preview.h"
 #include "log_file.h"
 
@@ -295,6 +298,9 @@ void menu_run (boot_params_t *boot_params) {
             collection_theme_poll(menu);    // a collection's own theme while it is open (collection_theme.h)
             assistant_list_poll();      // a theme's own assistant comes on with the theme (assistant_list.h)
             actions_update(menu);
+#ifdef COVER_FLOW_SHOTS
+            cover_flow_shots_input(menu);
+#endif
 
             view_t *view = menu_get_view(menu->mode);
             if (view && view->show) {
@@ -328,6 +334,9 @@ void menu_run (boot_params_t *boot_params) {
             clip_after_frame(menu, display); // recording a clip: save this frame (clip.c)
 #ifdef LOGO_SHOTS
             logo_shots_after_frame(menu, display); // test build: Game info for every game, sent out as pictures (tests/logo_shots)
+#endif
+#ifdef COVER_FLOW_SHOTS
+            cover_flow_shots_after_frame(menu, display);
 #endif
             debug_stats_frame(menu);
             intro_poll();
